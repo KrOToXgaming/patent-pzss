@@ -1,5 +1,5 @@
 // Offline cache: serve from cache at once, refresh it in the background (new version shows on next launch).
-const CACHE = "patent-pzss-v1";
+const CACHE = "patent-pzss-v2";
 const SHELL = ["./", "index.html", "questions.json", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {

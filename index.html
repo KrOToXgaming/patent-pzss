@@ -101,6 +101,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .segs i{flex:1;height:6px;border-radius:3px;background:var(--soft)}
 .segs i.cur{background:var(--fg);opacity:.35}
 .segs i.ok{background:var(--ok)}.segs i.bad{background:var(--bad)}.segs i.ans{background:var(--accent)}
+.qgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.qgrid button{min-height:36px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font:700 .85rem/1 "JetBrains Mono",monospace;padding:0}
+.qgrid button.ans{background:var(--accent-soft);border-color:var(--accent)}
+.qgrid button.cur{outline:2.5px solid var(--fg);outline-offset:1px}
+.qgrid button.must{border-style:double;border-width:3px}
+.rules li b{color:var(--accent)}
 .qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
 .qtext{font-size:1.18rem;font-weight:700;line-height:1.45}
 .qtext mark{background:var(--hl);color:var(--hl-fg);border-radius:4px;padding:0 3px}
@@ -397,10 +403,27 @@ function startCards(sec){
   const pool=learnPool(sec,false).slice(0,S().sessionLen);
   view={name:"cards",sec,items:pool.map(q=>({id:q.id,res:null})),i:0,revealed:false};render();window.scrollTo(0,0);
 }
-function startExam(){
+/* Real exam (§ 19 Regulamin patentowy PZSS, in force 1.07.2025): 10 questions, 2 per area in this order
+   (1–2 UoBiA, 3–4 safety, 5–6 rules, 7–8 weapon construction, 9–10 criminal law), 20 min,
+   pass = at least 9 correct AND questions 1–4 all correct. Answers go on a paper card: skipping and going back is allowed. */
+const EXAM_ORDER=["prawo","bezpieczenstwo","regulaminy","technika","karne"];
+function startExam(){go({name:"examIntro"})}
+function examGo(){
   const pick=(k,n)=>shuffle(Q.filter(q=>q.sec===k)).slice(0,n);
-  const qs=["prawo","bezpieczenstwo","regulaminy","technika","karne"].flatMap(k=>pick(k,2));
-  view={name:"exam",items:qs.map(makeItem),i:0,start:Date.now(),limit:20*60*1000};render();tick();window.scrollTo(0,0);
+  const qs=EXAM_ORDER.flatMap(k=>pick(k,2));
+  view={name:"exam",items:qs.map(makeItem),i:0,start:Date.now(),limit:20*60*1000,confirm:false};render();tick();window.scrollTo(0,0);
+}
+function examVerdict(items){
+  const ok=it=>it.pick!==null&&it.opts[it.pick].ok;
+  const wrong=items.map((it,k)=>ok(it)?null:k+1).filter(Boolean);
+  const wrongFirst4=wrong.filter(n=>n<=4);
+  const score=10-wrong.length;
+  const pass=score>=9&&!wrongFirst4.length;
+  let why;
+  if(pass)why=wrong.length?`Jeden błąd (pytanie ${wrong[0]}) mieści się w zasadach, bo jest poza pytaniami 1–4.`:"Bez błędu. Tak trzymaj!";
+  else if(wrongFirst4.length)why=`${wrongFirst4.length===1?"Błąd w pytaniu "+wrongFirst4[0]:"Błędy w pytaniach "+wrongFirst4.join(", ")}. Pytania 1–4 (ustawa i bezpieczeństwo) muszą być bezbłędne, inaczej egzamin jest niezdany bez względu na resztę.`;
+  else why=`${wrong.length} ${plural(wrong.length,"błąd","błędy","błędów")} (pytania ${wrong.join(", ")}). Dopuszczalny jest najwyżej 1 błąd i tylko w pytaniach 5–10.`;
+  return {score,pass,first4:!wrongFirst4.length,wrong,why};
 }
 function startSprint(){view={name:"sprint",phase:"ready"};render()}
 function sprintGo(){view={name:"sprint",phase:"run",end:Date.now()+60000,score:0,wrong:0,item:makeItem(Q[Math.floor(Math.random()*Q.length)]),flash:""};render();tick()}
@@ -431,13 +454,11 @@ function finishExam(timeout){
   clearTimeout(tickT);
   const items=view.items;
   items.forEach(it=>record(it.id,it.pick!==null&&it.opts[it.pick].ok));
-  const score=items.filter(it=>it.pick!==null&&it.opts[it.pick].ok).length;
-  const first4=items.slice(0,4).every(it=>it.pick!==null&&it.opts[it.pick].ok);
-  const pass=score>=9&&first4;
+  const {score,pass,first4,wrong,why}=examVerdict(items);
   P.exams.push({t:Date.now(),score,pass});P.exams=P.exams.slice(-40);
   if(pass){P.xp+=25;award("exam");if(score===10)award("perfect");const l3=P.exams.slice(-3);if(l3.length===3&&l3.every(e=>e.pass))award("exam3")}
   persist();
-  view={name:"result",items,score,pass,first4,timeout,secs:Math.round((Date.now()-view.start)/1000)};
+  view={name:"result",items,score,pass,first4,wrong,why,timeout,secs:Math.round((Date.now()-view.start)/1000)};
   render();window.scrollTo(0,0);if(pass)burst();
 }
 function endSprint(){
@@ -529,11 +550,7 @@ function renderHome(){
   </section>
   <section class="card">
     <h2>Jak wygląda egzamin</h2>
-    <ul class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">
-      <li>10 pytań ABC, po 2 z każdego z 5 działów, 20 minut.</li>
-      <li>Zdajesz przy co najmniej 9 dobrych odpowiedziach.</li>
-      <li>Pierwsze 4 (ustawa i bezpieczeństwo) muszą być wszystkie dobrze. Jeden błąd tutaj i nie zdajesz.</li>
-    </ul>
+    ${examRulesHTML()}
     ${lastEx.length?`<p class="small muted">Ostatnie egzaminy próbne: ${lastEx.map(e=>`<span class="mono" style="color:${e.pass?"var(--ok)":"var(--bad)"};font-weight:700">${e.score}/10</span>`).join(" · ")}</p>`:""}
   </section>
   <p class="sync" id="sync">${syncHTML()}</p>`;
@@ -621,19 +638,47 @@ function renderCardsDone(){
   <section class="card" style="align-items:center;text-align:center">${targetSvg(good/view.items.length)}<h2>${good} z ${view.items.length} wiedziałeś</h2><p class="muted">Fiszki uczą przypominania. Na egzaminie rozpoznanie dobrej odpowiedzi przyjdzie łatwiej.</p></section>
   <button class="btn" data-act="cards">Kolejne fiszki</button><button class="btn ghost" data-act="home">Menu</button>`;
 }
+function examRulesHTML(){
+  return `<ul class="small rules" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">
+      <li>10 pytań ABC, po 2 z każdego działu, zawsze w tej kolejności: <b>1–2</b> ustawa, <b>3–4</b> bezpieczeństwo, 5–6 regulaminy, 7–8 budowa broni, 9–10 prawo karne.</li>
+      <li>Masz <b>20 minut</b>. Odpowiedzi zaznaczasz na karcie egzaminacyjnej, więc możesz pominąć pytanie i do niego wrócić.</li>
+      <li>Zdajesz przy co najmniej <b>9 dobrych</b>, czyli wolno Ci pomylić się <b>najwyżej raz</b>.</li>
+      <li>Ten jeden błąd może być tylko w pytaniach <b>5–10</b>. Błąd w pytaniach 1–4 oznacza niezdany egzamin, nawet przy 9/10.</li>
+      <li>Brak odpowiedzi liczy się jak błąd.</li>
+    </ul>`;
+}
+function renderExamIntro(){
+  app.innerHTML=`<div class="top"><button class="iconbtn" data-act="home" aria-label="Menu">${ICON.back}</button><span class="eyebrow">Egzamin próbny</span><span style="width:44px"></span></div>
+  <section class="card"><h2>Jak na prawdziwym egzaminie</h2>${examRulesHTML()}
+    <p class="small muted" style="margin:0">Zasady z § 19 Regulaminu patentowego PZSS (obowiązuje od 1.07.2025). Wynik zobaczysz dopiero na końcu.</p></section>
+  <div class="sticky"><button class="btn" data-act="examGo">Zaczynam, włącz 20 minut</button></div>`;
+}
 function renderExam(){
   const it=view.items[view.i],q=byId[it.id],n=view.items.length;
+  const empty=view.items.map((x,k)=>x.pick===null?k+1:null).filter(Boolean);
+  const grid=`<div class="qgrid" role="group" aria-label="Pytania">${view.items.map((x,k)=>`<button data-jump="${k}" class="${x.pick!==null?"ans":""}${k===view.i?" cur":""}${k<4?" must":""}" aria-label="Pytanie ${k+1}${x.pick!==null?", zaznaczone":", bez odpowiedzi"}${k<4?", musi być dobrze":""}">${k+1}</button>`).join("")}</div>`;
+  if(view.confirm){
+    app.innerHTML=`<div class="top"><span style="width:44px"></span><span class="eyebrow">Oddajesz kartę?</span>
+      <span class="timer" id="timer">${ICON.clock.replace("<svg",'<svg width="18" height="18"')}<span>20:00</span></span></div>
+    ${grid}
+    <section class="card"><h2>${empty.length?`Bez odpowiedzi: ${empty.length===1?"pytanie":"pytania"} ${empty.join(", ")}`:"Wszystkie pytania zaznaczone"}</h2>
+      <p class="muted" style="margin:0">${empty.length?"Na egzaminie brak odpowiedzi liczy się jak błąd. Lepiej zgadnąć niż zostawić puste.":"Możesz jeszcze wrócić i sprawdzić odpowiedzi, czas leci dalej."}</p></section>
+    <div class="sticky"><div class="row">
+      <button class="btn ghost" data-act="examBack" style="flex:1">Wróć do pytań</button>
+      <button class="btn" data-act="finishNow" style="flex:1">Oddaję</button></div></div>`;
+    tick();return;
+  }
   app.innerHTML=`
   <div class="top"><button class="iconbtn" data-act="quitExam" aria-label="Przerwij egzamin">${ICON.close}</button>
     <span class="mono muted">${view.i+1} / ${n}</span>
     <span class="timer" id="timer">${ICON.clock.replace("<svg",'<svg width="18" height="18"')}<span>20:00</span></span></div>
-  ${segs(view.items,view.i,"exam")}
-  <div class="qhead"><span class="chip">${esc(SEC[q.sec].s)}</span>${view.i<4?`<span class="small" style="color:var(--accent);font-weight:700">musi być dobrze</span>`:""}</div>
+  ${grid}
+  <div class="qhead"><span class="chip">${esc(SEC[q.sec].s)}</span>${view.i<4?`<span class="small" style="color:var(--accent);font-weight:700">musi być dobrze</span>`:`<span class="small muted">tu wolno 1 błąd</span>`}</div>
   <p class="qtext">${highlight(q.q)}</p>
   ${optionsHTML(it,false,false)}
   <div class="sticky"><div class="row">
     <button class="btn ghost" data-act="prev" ${view.i?"":"disabled"} style="flex:1">Wstecz</button>
-    <button class="btn" data-act="${view.i+1<n?"next":"finish"}" ${it.pick===null?"disabled":""} style="flex:2">${view.i+1<n?"Dalej":"Zakończ egzamin"}</button>
+    <button class="btn" data-act="${view.i+1<n?"next":"finish"}" style="flex:2">${view.i+1<n?(it.pick===null?"Pomiń":"Dalej"):"Oddaj kartę"}</button>
   </div></div>`;
   tick();
 }
@@ -645,8 +690,8 @@ function renderResult(){
     <span class="eyebrow">Egzamin próbny${r.timeout?" · koniec czasu":""}</span>
     <div class="verdict ${r.pass?"pass":"fail"}">${r.pass?"Zdany":"Niezdany"}</div>
     <p><span class="mono" style="font-size:1.4rem;font-weight:700">${r.score}/10</span> <span class="muted">(próg: 9)</span></p>
-    ${!r.first4?`<p style="color:var(--bad)">Błąd w pierwszych 4 pytaniach (ustawa, bezpieczeństwo) oznacza niezdany egzamin bez względu na wynik.</p>`:""}
-    <button class="btn" data-act="exam">Jeszcze raz</button>
+    <p style="color:${r.pass?"var(--ok)":"var(--bad)"};margin:0">${esc(r.why||"")}</p>
+    <button class="btn" data-act="examGo">Jeszcze raz</button>
   </section>
   <div class="rlist">${r.items.map((it,k)=>{const q=byId[it.id];const ok=it.pick!==null&&it.opts[it.pick].ok;
     return `<div class="ritem ${ok?"":"w"}"><div class="qhead"><span class="chip">${k+1}. ${esc(SEC[q.sec].s)}</span><b style="color:${ok?"var(--ok)":"var(--bad)"}">${ok?"dobrze":"źle"}</b></div>
@@ -798,6 +843,7 @@ function render(){
     case "learn":view.done?renderLearnDone():renderLearn();break;
     case "cards":renderCards();break;
     case "exam":renderExam();break;
+    case "examIntro":renderExamIntro();break;
     case "result":renderResult();break;
     case "sprint":renderSprint();break;
     case "chain":renderChain();break;
@@ -851,6 +897,7 @@ app.addEventListener("click",e=>{
   if(b.dataset.sec){startLearn(b.dataset.sec,false);return}
   if(b.dataset.filter!==undefined){view.filter=b.dataset.filter;renderBrowse();return}
   if(b.dataset.opt!==undefined){pickOpt(+b.dataset.opt);return}
+  if(b.dataset.jump!==undefined&&view.name==="exam"){view.i=+b.dataset.jump;view.confirm=false;render();window.scrollTo(0,0);return}
   if(b.dataset.set){const k=b.dataset.set;let v=b.dataset.val;if(typeof DEFAULTS[k]==="number")v=+v;setSetting(k,v);renderSettings();return}
   if(b.dataset.toggle){const k=b.dataset.toggle;setSetting(k,!S()[k]);renderSettings();return}
   const a=b.dataset.act;
@@ -864,7 +911,10 @@ app.addEventListener("click",e=>{
     case "next":if(view.name==="learn")nextLearn();else{view.i++;render();window.scrollTo(0,0)}break;
     case "dontknow":answerLearn(null);break;
     case "prev":view.i--;render();break;
-    case "finish":finishExam(false);break;
+    case "finish":view.confirm=true;render();window.scrollTo(0,0);break;
+    case "finishNow":finishExam(false);break;
+    case "examBack":view.confirm=false;render();break;
+    case "examGo":examGo();break;
     case "exam":startExam();break;
     case "quitExam":clearTimeout(tickT);go({name:"home"});break;
     case "cards":startCards(null);break;
