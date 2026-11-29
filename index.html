@@ -767,17 +767,17 @@ function renderSettings(){
     <div class="set"><span class="lbl">Animacje</span>${seg("motion",[["system","Jak system"],["on","Włączone"],["off","Wyłączone"]])}</div>
     ${sw("sound","Dźwięki","Krótki sygnał przy trafieniu i pudle.")}
   </section>
-  <section class="card"><h3>Kopia zapasowa</h3>
+  ${window.claude?"":`<section class="card"><h3>Kopia zapasowa</h3>
     <p class="small muted">${docRef?"Postęp i tak zapisuje się na koncie. Plik przyda się do przeniesienia postępu do innej wersji aplikacji.":"Postęp jest zapisany tylko na tym telefonie. Zapisz plik w iCloud Drive (Pliki), żeby nic nie przepadło przy zmianie telefonu."}</p>
     <p class="small"><b>Ostatnia kopia:</b> ${lastBackupText()}</p>
     <div class="seg" role="group"><button data-act="backupSave">Zapisz kopię</button><button data-act="backupLoad">Wczytaj kopię</button></div>
     <input type="file" id="backupFile" accept="application/json,.json" hidden>
-  </section>
+  </section>`}
   <section class="card"><h3>Skróty klawiszowe</h3><p class="small muted">1, 2, 3 albo A, B, C wybiera odpowiedź. Enter lub spacja: dalej / pokaż. Esc: menu.</p></section>
   <p class="sync" id="sync">${syncHTML()}</p>
   <button class="linkbtn" data-act="reset" style="align-self:center">Wyzeruj postęp</button>`;
   document.getElementById("examDate").addEventListener("change",e=>{setSetting("examDate",e.target.value)});
-  document.getElementById("backupFile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)loadBackup(f);e.target.value=""});
+  document.getElementById("backupFile")?.addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)loadBackup(f);e.target.value=""});
 }
 /* backup: progress as a JSON file (the only copy outside claude.ai lives in this browser) */
 const BKEY="patent-pzss-lastbackup";
