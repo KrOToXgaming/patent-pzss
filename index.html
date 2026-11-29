@@ -6,41 +6,48 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Patent PZSS">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#eef1f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f161d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#070a12">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Oxanium:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-/* Layout: one narrow column like a range card. One obvious next step on top, everything else below.
-   Target rings = mastery. Safety orange only for the main action. */
+/* Layout: one narrow column like a shooter's HUD. One glowing next step on top, everything else below.
+   Neon dark first: cyan = main action and focus, magenta = highlights and streaks, lime/red = right/wrong only. */
 :root{
-  --bg:#eef1f3; --card:#ffffff; --fg:#17212b; --muted:#566573; --line:#d3dae1;
-  --accent:#d9480f; --accent-fg:#ffffff; --accent-soft:#fde8dc; --ring:#17212b;
-  --ok:#237a37; --ok-bg:#e2f3e5; --bad:#c22b2b; --bad-bg:#fbe4e4; --soft:#e3e8ed; --hl:#fff1a8; --hl-fg:#17212b;
-  --gold:#b7791f;
-  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --bg:#070a12; --bg2:#0c1224; --card:rgba(14,20,38,.82); --card-solid:#0e1426; --fg:#eaf4ff; --muted:#93a6c4; --line:#22304f;
+  --accent:#22e8ff; --accent-fg:#02121a; --accent-soft:rgba(34,232,255,.11); --ring:#22e8ff; --pink:#ff3df2; --pink-soft:rgba(255,61,242,.12);
+  --ok:#5dff95; --ok-bg:rgba(93,255,149,.11); --bad:#ff4f6e; --bad-bg:rgba(255,79,110,.12); --soft:#16203a; --hl:rgba(255,61,242,.26); --hl-fg:#ffe3fc;
+  --gold:#ffd84a;
+  --glow:0 0 0 1px rgba(34,232,255,.45),0 0 22px rgba(34,232,255,.22);
+  --glow-strong:0 0 0 1px rgba(34,232,255,.7),0 0 28px rgba(34,232,255,.45);
+  --glow-pink:0 0 0 1px rgba(255,61,242,.5),0 0 22px rgba(255,61,242,.25);
+  --tglow:0 0 14px rgba(34,232,255,.55); --iglow:drop-shadow(0 0 5px rgba(34,232,255,.65)); --tglow-ok:0 0 18px rgba(93,255,149,.6); --tglow-bad:0 0 18px rgba(255,79,110,.6); --grid:rgba(34,232,255,.055); --halo:rgba(34,232,255,.16); --halo2:rgba(255,61,242,.10);
+  --f-display:"Oxanium","Arial Narrow",system-ui,sans-serif;
   --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
-  --base:17px;
+  --base:17px; color-scheme:dark;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#11161b; --card:#1a222a; --fg:#e8edf1; --muted:#9aa8b4; --line:#2b3741;
-  --accent:#ff7a3d; --accent-fg:#1b0d04; --accent-soft:#3a2216; --ring:#e8edf1;
-  --ok:#62d27d; --ok-bg:#15301f; --bad:#ff6d6d; --bad-bg:#3a191b; --soft:#232e37; --hl:#5a4a12; --hl-fg:#fff6cf;
-  --gold:#f0b84d; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#11161b; --card:#1a222a; --fg:#e8edf1; --muted:#9aa8b4; --line:#2b3741;
-  --accent:#ff7a3d; --accent-fg:#1b0d04; --accent-soft:#3a2216; --ring:#e8edf1;
-  --ok:#62d27d; --ok-bg:#15301f; --bad:#ff6d6d; --bad-bg:#3a191b; --soft:#232e37; --hl:#5a4a12; --hl-fg:#fff6cf;
-  --gold:#f0b84d; color-scheme:dark}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#eef2fa; --bg2:#e2e8f5; --card:rgba(255,255,255,.92); --card-solid:#ffffff; --fg:#0c1326; --muted:#4b5a76; --line:#c9d3e6;
+  --accent:#00809f; --accent-fg:#ffffff; --accent-soft:rgba(0,128,159,.10); --ring:#0c1326; --pink:#b5108f; --pink-soft:rgba(181,16,143,.09);
+  --ok:#137a3a; --ok-bg:#e0f4e7; --bad:#c0233f; --bad-bg:#fbe3e8; --soft:#e2e8f4; --hl:#ffe76e; --hl-fg:#0c1326; --gold:#8d6300;
+  --glow:0 0 0 1px rgba(0,128,159,.30),0 6px 18px rgba(0,128,159,.12); --glow-strong:0 0 0 1px rgba(0,128,159,.6),0 6px 22px rgba(0,128,159,.22);
+  --glow-pink:0 0 0 1px rgba(181,16,143,.35),0 6px 18px rgba(181,16,143,.12); --tglow:none; --iglow:none; --tglow-ok:none; --tglow-bad:none; --grid:rgba(12,19,38,.045); --halo:rgba(0,128,159,.10); --halo2:rgba(181,16,143,.06);
+  color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#eef2fa; --bg2:#e2e8f5; --card:rgba(255,255,255,.92); --card-solid:#ffffff; --fg:#0c1326; --muted:#4b5a76; --line:#c9d3e6;
+  --accent:#00809f; --accent-fg:#ffffff; --accent-soft:rgba(0,128,159,.10); --ring:#0c1326; --pink:#b5108f; --pink-soft:rgba(181,16,143,.09);
+  --ok:#137a3a; --ok-bg:#e0f4e7; --bad:#c0233f; --bad-bg:#fbe3e8; --soft:#e2e8f4; --hl:#ffe76e; --hl-fg:#0c1326; --gold:#8d6300;
+  --glow:0 0 0 1px rgba(0,128,159,.30),0 6px 18px rgba(0,128,159,.12); --glow-strong:0 0 0 1px rgba(0,128,159,.6),0 6px 22px rgba(0,128,159,.22);
+  --glow-pink:0 0 0 1px rgba(181,16,143,.35),0 6px 18px rgba(181,16,143,.12); --tglow:none; --iglow:none; --tglow-ok:none; --tglow-bad:none; --grid:rgba(12,19,38,.045); --halo:rgba(0,128,159,.10); --halo2:rgba(181,16,143,.06);
+  color-scheme:light}
 :root[data-size="s"]{--base:15px}:root[data-size="l"]{--base:19px}:root[data-size="xl"]{--base:22px}
 :root[data-font="system"]{--f-body:system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
 html{font-size:var(--base)}
-body{background:var(--bg);color:var(--fg);font:1rem/1.55 var(--f-body);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{background-color:var(--bg);background-image:radial-gradient(ellipse 90% 55% at 50% -8%,var(--halo),transparent 70%),radial-gradient(ellipse 60% 40% at 100% 100%,var(--halo2),transparent 70%),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:auto,auto,28px 28px,28px 28px;background-attachment:fixed;min-height:100%;color:var(--fg);font:1rem/1.55 var(--f-body);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:620px;margin:0 auto;padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
 .wrap>*{min-width:0}
 h1,h2,h3{font-family:var(--f-display);font-weight:700;letter-spacing:.01em;margin:0;text-wrap:balance;line-height:1.1}
@@ -186,6 +193,63 @@ input[type="date"]{font:inherit;padding:10px 12px;border-radius:12px;border:1.5p
 .sync i.on{background:var(--ok)}
 .ring{width:64px;height:64px;flex:none}
 .focus .hide-focus{display:none!important}
+
+/* ===== neon HUD layer ===== */
+h1{letter-spacing:.06em;text-shadow:var(--tglow)}
+h2,h3{letter-spacing:.03em}
+.eyebrow{color:var(--accent);letter-spacing:.2em;font-family:var(--f-display)}
+.card,.stat,.mode,.ritem,.bitem,.feedback,.badge,.opt{background:var(--card);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.next{border:1px solid var(--accent);box-shadow:var(--glow);background:linear-gradient(155deg,var(--accent-soft),transparent 55%),var(--card);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:hudpulse 3.4s ease-in-out infinite}
+@keyframes hudpulse{50%{box-shadow:var(--glow-strong)}}
+.next .what{letter-spacing:.02em}
+.btn{font-family:var(--f-display);letter-spacing:.07em;text-transform:uppercase;box-shadow:var(--glow-strong);transition:transform .12s,box-shadow .12s,filter .12s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{box-shadow:none;background:var(--card)}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn.quiet{box-shadow:none}
+.btn:disabled{box-shadow:none;filter:none}
+.mode{transition:border-color .15s,box-shadow .15s}
+.mode:hover,.mode:focus-visible{border-color:var(--accent);box-shadow:var(--glow)}
+.mode b svg,.iconbtn svg{filter:var(--iglow)}
+.iconbtn{color:var(--accent)}
+.chip.hot{background:var(--pink-soft);color:var(--pink);box-shadow:var(--glow-pink)}
+.chip.gold{background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.meter i{background:linear-gradient(90deg,var(--accent),var(--pink));box-shadow:0 0 10px var(--accent-soft)}
+.bar .m{background:var(--ok);box-shadow:0 0 8px var(--ok-bg)}
+.bar .l{background:var(--accent)}
+.sec:hover .name{color:var(--accent)}
+.opt{transition:border-color .12s,box-shadow .12s}
+.opt:not(:disabled):hover{border-color:var(--accent)}
+.opt .k{font-family:var(--f-display);font-weight:800}
+.opt.sel{box-shadow:var(--glow)}
+.opt.sel .k{color:var(--accent)}
+.opt.ok{box-shadow:0 0 0 1px var(--ok),0 0 16px var(--ok-bg)}
+.opt.bad{box-shadow:0 0 0 1px var(--bad),0 0 16px var(--bad-bg)}
+.qtext mark{box-shadow:inset 0 -2px 0 var(--pink)}
+.verdict{font-family:var(--f-display);letter-spacing:.05em}
+.verdict.pass{text-shadow:var(--tglow-ok)}.verdict.fail{text-shadow:var(--tglow-bad)}
+.bigscore{text-shadow:var(--tglow);color:var(--accent)}
+.timer{color:var(--accent)}.timer.low{color:var(--bad);text-shadow:var(--tglow-bad)}
+.segs i.ans{box-shadow:0 0 6px var(--accent)}
+.qgrid button{background:var(--card)}
+.qgrid button.ans{box-shadow:var(--glow);color:var(--accent)}
+.qgrid button.cur{outline:3px solid var(--fg);outline-offset:2px}
+.qgrid button.must{border-color:var(--pink)}
+.toast{background:var(--card-solid);color:var(--fg);border:1px solid var(--accent);box-shadow:var(--glow)}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.switch[aria-checked="true"] .tg{background:var(--accent);box-shadow:0 0 12px var(--accent-soft)}
+.switch .tg::after{background:var(--card-solid)}
+.filters button{background:var(--card)}
+.filters button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);box-shadow:var(--glow)}
+.search,input[type="date"]{background:var(--card-solid)}
+.search:focus{border-color:var(--accent);box-shadow:var(--glow);outline:0}
+.badge:not(.off){box-shadow:inset 0 0 0 1px var(--gold)}
+.bitem .a,.ritem .right{text-shadow:none}
+.sync i.on{box-shadow:0 0 8px var(--ok)}
+.mode b,.stat,.next .what{overflow-wrap:anywhere;min-width:0}
+:root[data-size="l"] .modes,:root[data-size="xl"] .modes{grid-template-columns:1fr}
+.must-label{color:var(--pink);font-weight:700}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 :root[data-motion="off"] *{animation:none!important;transition:none!important}
 </style>
@@ -205,9 +269,9 @@ const SECS=[
   {k:"karne",n:"Prawo karne",s:"Prawo karne"}
 ];
 const SEC=Object.fromEntries(SECS.map(s=>[s.k,s]));
-const LKEY="patent-pzss-progress-v1", SKEY="patent-pzss-session";
+const LKEY="patent-pzss-progress-v1", SKEY="patent-pzss-session", EKEY="patent-pzss-exam";
 const INT=[0,1,2,4,8,16], DAY=864e5;
-const DEFAULTS={theme:"system",size:"m",font:"atkinson",motion:"system",sound:false,autoNext:true,highlight:true,focus:false,
+const DEFAULTS={theme:"dark",size:"m",font:"atkinson",motion:"system",sound:false,autoNext:true,highlight:true,focus:false,
   sessionLen:10,dailyGoal:20,examTimer:"always",breaks:true,whyMode:"always",examDate:"",_t:0};
 const RANKS=[[0,"Kursant"],[150,"Adept"],[400,"Strzelec"],[800,"Strzelec sportowy"],[1400,"Zawodnik"],[2200,"Strzelec wyborowy"],[3200,"Mistrz tarczy"],[4500,"Patentowiec"]];
 const ICON={
@@ -246,7 +310,7 @@ const BADGES=[
 
 let Q=[], byId={}, P=emptyProgress(), view={name:"home"};
 let docRef=null, saveTimer=null, syncState="local", lastRemoteJSON="";
-let autoT=null, tickT=null, studyStart=0, studyMs=0, lastAct=0, breakShown=false;
+let reloadPending=false, autoT=null, tickT=null, studyStart=0, studyMs=0, lastAct=0, breakShown=false;
 
 function emptyProgress(){return {v:2,q:{},exams:[],daily:{},xp:0,best:{sprint:0,chain:0},badges:{},settings:{...DEFAULTS}}}
 function S(){return P.settings}
@@ -372,7 +436,7 @@ function burst(){
   if(!motionOn())return;
   const c=document.getElementById("confetti");c.hidden=false;const ctx=c.getContext("2d");
   const W=c.width=innerWidth,H=c.height=innerHeight;const cs=getComputedStyle(document.documentElement);
-  const cols=["--accent","--ok","--gold","--fg"].map(v=>cs.getPropertyValue(v).trim());
+  const cols=["--accent","--pink","--ok","--gold"].map(v=>cs.getPropertyValue(v).trim());
   const parts=Array.from({length:90},()=>({x:W/2,y:H*.35,vx:(Math.random()-.5)*12,vy:Math.random()*-12-3,r:Math.random()*5+3,c:cols[Math.floor(Math.random()*cols.length)],a:Math.random()*6}));
   let f=0;(function step(){ctx.clearRect(0,0,W,H);parts.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;ctx.fillStyle=p.c;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);ctx.restore()});
     if(++f<90)requestAnimationFrame(step);else{ctx.clearRect(0,0,W,H);c.hidden=true}})();
@@ -427,7 +491,9 @@ function examVerdict(items){
 }
 function startSprint(){view={name:"sprint",phase:"ready"};render()}
 function sprintGo(){view={name:"sprint",phase:"run",end:Date.now()+60000,score:0,wrong:0,item:makeItem(Q[Math.floor(Math.random()*Q.length)]),flash:""};render();tick()}
-function startChain(){view={name:"chain",score:0,item:makeItem(learnPool(null,false)[0]||Q[0]),answered:false,over:false,used:{}};render()}
+function startChain(){view={name:"chain",prevBest:P.best.chain,score:0,item:makeItem(learnPool(null,false)[0]||Q[0]),answered:false,over:false,used:{}};render()}
+function saveExam(){try{if(view.name==="exam")localStorage.setItem(EKEY,JSON.stringify({...view,quitAsk:false}));else localStorage.removeItem(EKEY)}catch(e){}}
+function loadExam(){try{const e=JSON.parse(localStorage.getItem(EKEY)||"null");if(e&&e.items&&e.items.every(it=>byId[it.id])&&Date.now()-e.start<e.limit)return e;localStorage.removeItem(EKEY)}catch(e){}return null}
 function saveSession(){try{if(view.name==="learn"&&!view.done)localStorage.setItem(SKEY,JSON.stringify(view));else localStorage.removeItem(SKEY)}catch(e){}}
 function loadSession(){try{const s=JSON.parse(localStorage.getItem(SKEY)||"null");if(s&&s.items&&s.items.every(it=>byId[it.id]))return s}catch(e){}return null}
 
@@ -451,7 +517,7 @@ function tick(){
   }
 }
 function finishExam(timeout){
-  clearTimeout(tickT);
+  clearTimeout(tickT);try{localStorage.removeItem(EKEY)}catch(e){}
   const items=view.items;
   items.forEach(it=>record(it.id,it.pick!==null&&it.opts[it.pick].ok));
   const {score,pass,first4,wrong,why}=examVerdict(items);
@@ -668,12 +734,14 @@ function renderExam(){
       <button class="btn" data-act="finishNow" style="flex:1">Oddaję</button></div></div>`;
     tick();return;
   }
+  saveExam();
   app.innerHTML=`
   <div class="top"><button class="iconbtn" data-act="quitExam" aria-label="Przerwij egzamin">${ICON.close}</button>
     <span class="mono muted">${view.i+1} / ${n}</span>
     <span class="timer" id="timer">${ICON.clock.replace("<svg",'<svg width="18" height="18"')}<span>20:00</span></span></div>
+  ${view.quitAsk?`<section class="card" role="alertdialog" aria-label="Przerwać egzamin?" style="border-color:var(--bad)"><b>Przerwać egzamin?</b><p class="small muted">Zaznaczone odpowiedzi przepadną i wynik się nie zapisze.</p><div class="row"><button class="btn ghost" data-act="quitCancel" style="flex:1">Wracam do pytań</button><button class="btn" data-act="quitExamNow" style="flex:1;background:var(--bad);color:var(--accent-fg)">Przerwij</button></div></section>`:""}
   ${grid}
-  <div class="qhead"><span class="chip">${esc(SEC[q.sec].s)}</span>${view.i<4?`<span class="small" style="color:var(--accent);font-weight:700">musi być dobrze</span>`:`<span class="small muted">tu wolno 1 błąd</span>`}</div>
+  <div class="qhead"><span class="chip">${esc(SEC[q.sec].s)}</span>${view.i<4?`<span class="small must-label">musi być dobrze</span>`:`<span class="small muted">tu wolno 1 błąd</span>`}</div>
   <p class="qtext">${highlight(q.q)}</p>
   ${optionsHTML(it,false,false)}
   <div class="sticky"><div class="row">
@@ -718,7 +786,7 @@ function renderSprint(){
 function renderChain(){
   const it=view.item,q=byId[it.id];
   if(view.over){
-    const rec=view.score>=P.best.chain&&view.score>0;
+    const rec=view.score>(view.prevBest||0);
     app.innerHTML=`<div class="top"><button class="iconbtn" data-act="home" aria-label="Menu">${ICON.back}</button><span class="eyebrow">Seria</span><span style="width:44px"></span></div>
     <section class="card" style="text-align:center"><span class="eyebrow">${rec?"Nowy rekord!":"Koniec serii"}</span><div class="bigscore">${view.score}</div><p class="muted">Rekord: <span class="mono">${P.best.chain}</span></p></section>
     ${feedbackHTML(q,false,false)}
@@ -763,7 +831,7 @@ function renderSettings(){
   <section class="card"><h3>Wygląd i zmysły</h3>
     <div class="set"><span class="lbl">Rozmiar tekstu</span>${seg("size",[["s","A−"],["m","A"],["l","A+"],["xl","A++"]])}</div>
     <div class="set"><span class="lbl">Czcionka</span>${seg("font",[["atkinson","Czytelna"],["system","Systemowa"]])}<span class="hint">Czytelna to Atkinson Hyperlegible: litery trudne do pomylenia.</span></div>
-    <div class="set"><span class="lbl">Motyw</span>${seg("theme",[["system","Jak system"],["light","Jasny"],["dark","Ciemny"]])}</div>
+    <div class="set"><span class="lbl">Motyw</span>${seg("theme",[["dark","Neon"],["light","Jasny"],["system","Jak system"]])}</div>
     <div class="set"><span class="lbl">Animacje</span>${seg("motion",[["system","Jak system"],["on","Włączone"],["off","Wyłączone"]])}</div>
     ${sw("sound","Dźwięki","Krótki sygnał przy trafieniu i pudle.")}
   </section>
@@ -854,7 +922,7 @@ function render(){
     case "reset":renderReset();break;
   }
 }
-function go(v){view=v;render();window.scrollTo(0,0)}
+function go(v){if(reloadPending&&v.name==="home"){location.reload();return}view=v;render();window.scrollTo(0,0)}
 
 /* ================= interactions ================= */
 function answerLearn(j){
@@ -883,7 +951,7 @@ function pickOpt(j){
   }else if(view.name==="chain"&&!view.answered&&!view.over){
     const it=view.item;it.pick=j;const ok=it.opts[j].ok;record(it.id,ok);beep(ok);
     if(ok){view.score++;view.answered=true;if(view.score>P.best.chain){P.best.chain=view.score;persist()}if(view.score>=20)award("chain20");render()}
-    else{view.over=true;if(view.score>=P.best.chain&&view.score>0)burst();render()}
+    else{view.over=true;if(view.score>(view.prevBest||0))burst();render()}
   }
 }
 function chainNext(){
@@ -916,7 +984,9 @@ app.addEventListener("click",e=>{
     case "examBack":view.confirm=false;render();break;
     case "examGo":examGo();break;
     case "exam":startExam();break;
-    case "quitExam":clearTimeout(tickT);go({name:"home"});break;
+    case "quitExam":view.quitAsk=true;render();window.scrollTo(0,0);break;
+    case "quitCancel":view.quitAsk=false;render();break;
+    case "quitExamNow":clearTimeout(tickT);try{localStorage.removeItem(EKEY)}catch(e){}go({name:"home"});break;
     case "cards":startCards(null);break;
     case "reveal":view.revealed=true;render();break;
     case "cardYes":case "cardNo":{const it=view.items[view.i];const ok=a==="cardYes";it.res=ok?"ok":"bad";record(it.id,ok);beep(ok);
@@ -949,14 +1019,21 @@ document.addEventListener("keydown",e=>{
 });
 
 /* ================= boot ================= */
-loadLocal();applySettings();
+document.documentElement.lang="pl";
+loadLocal();
+if(!("ui2" in S())){P.settings={...S(),theme:"dark",ui2:1,_t:Date.now()};saveLocal()}
+applySettings();
 /* standalone (GitHub Pages) build: offline cache + ask the browser not to evict saved progress */
 if("serviceWorker" in navigator&&/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
+  const hadSW=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!hadSW)return;if(view.name==="home")location.reload();else reloadPending=true});
   navigator.serviceWorker.register("sw.js").catch(()=>{});
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 }
 fetch("questions.json").then(r=>r.json()).then(data=>{
-  Q=data.filter(q=>q&&q.a&&Array.isArray(q.d)&&q.d.length>=2);byId=Object.fromEntries(Q.map(q=>[q.id,q]));
+  const cap=t=>{t=String(t).trim();return t.charAt(0).toUpperCase()+t.slice(1)};
+  Q=data.filter(q=>q&&q.a&&Array.isArray(q.d)&&q.d.length>=2).map(q=>({...q,a:cap(q.a),d:q.d.map(cap)}));byId=Object.fromEntries(Q.map(q=>[q.id,q]));
+  const ex=loadExam();if(ex){view={...ex,confirm:false,quitAsk:false};toast(ICON.clock,"Wracasz do egzaminu, czas leci dalej")}
   render();connectCloud();
 }).catch(()=>{app.innerHTML=`<div class="card">Nie udało się wczytać bazy pytań. Sprawdź internet i odśwież stronę.</div>`});
 })();
