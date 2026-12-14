@@ -203,14 +203,15 @@ h2,h3{letter-spacing:.03em}
 @keyframes hudpulse{50%{box-shadow:var(--glow-strong)}}
 .next .what{letter-spacing:.02em}
 .btn{font-family:var(--f-display);letter-spacing:.07em;text-transform:uppercase;box-shadow:var(--glow-strong);transition:transform .12s,box-shadow .12s,filter .12s}
-.btn:hover{filter:brightness(1.08)}
+@media(hover:hover){.btn:hover{filter:brightness(1.08)}}
 .btn:active{transform:scale(.98)}
 .btn.ghost{box-shadow:none;background:var(--card)}
-.btn.ghost:hover{border-color:var(--accent)}
+@media(hover:hover){.btn.ghost:hover{border-color:var(--accent)}}
 .btn.quiet{box-shadow:none}
 .btn:disabled{box-shadow:none;filter:none}
 .mode{transition:border-color .15s,box-shadow .15s}
-.mode:hover,.mode:focus-visible{border-color:var(--accent);box-shadow:var(--glow)}
+.mode:focus-visible{border-color:var(--accent);box-shadow:var(--glow)}
+@media(hover:hover){.mode:hover{border-color:var(--accent);box-shadow:var(--glow)}}
 .mode b svg,.iconbtn svg{filter:var(--iglow)}
 .iconbtn{color:var(--accent)}
 .chip.hot{background:var(--pink-soft);color:var(--pink);box-shadow:var(--glow-pink)}
@@ -218,9 +219,9 @@ h2,h3{letter-spacing:.03em}
 .meter i{background:linear-gradient(90deg,var(--accent),var(--pink));box-shadow:0 0 10px var(--accent-soft)}
 .bar .m{background:var(--ok);box-shadow:0 0 8px var(--ok-bg)}
 .bar .l{background:var(--accent)}
-.sec:hover .name{color:var(--accent)}
+@media(hover:hover){.sec:hover .name{color:var(--accent)}}
 .opt{transition:border-color .12s,box-shadow .12s}
-.opt:not(:disabled):hover{border-color:var(--accent)}
+@media(hover:hover){.opt:not(:disabled):hover{border-color:var(--accent)}}
 .opt .k{font-family:var(--f-display);font-weight:800}
 .opt.sel{box-shadow:var(--glow)}
 .opt.sel .k{color:var(--accent)}
