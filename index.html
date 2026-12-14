@@ -135,6 +135,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .feedback details{font-size:.8rem;color:var(--muted)}
 .feedback summary{cursor:pointer;padding:4px 0}
 .sticky{position:sticky;bottom:0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-top:10px;background:linear-gradient(to top,var(--bg) 75%,transparent);display:flex;flex-direction:column;gap:8px;z-index:2}
+a.btn{display:block;box-sizing:border-box;text-align:center;text-decoration:none}
 .linkbtn{border:0;background:none;color:var(--muted);text-decoration:underline;padding:8px;font-size:.88rem;min-height:40px}
 .timer{font:700 1rem/1 var(--f-mono);display:inline-flex;align-items:center;gap:6px}
 .timer.low{color:var(--bad)}
@@ -399,7 +400,7 @@ function record(id,ok){
   const sk=streak();if(sk>=3)award("streak3");if(sk>=7)award("streak7");
   if(ok){const sec=byId[id].sec;if(Q.filter(q=>q.sec===sec).every(q=>mastered(q.id)))award("sec");
     const m=Q.filter(q=>mastered(q.id)).length;if(m>=71)award("half");if(m>=Q.length)award("all")}
-  tickStudy();persist();
+  tickStudy();persist();notifySync();
 }
 function award(k){if(P.badges[k])return;P.badges[k]=Date.now();const b=BADGES.find(x=>x.k===k);setTimeout(()=>{toast(ICON.medal,"Odznaka: "+b.n);burst()},250)}
 function rank(xp){let r=RANKS[0],nx=null;for(let i=0;i<RANKS.length;i++){if(xp>=RANKS[i][0]){r=RANKS[i];nx=RANKS[i+1]||null}}return {name:r[1],from:r[0],next:nx}}
@@ -842,12 +843,37 @@ function renderSettings(){
     <div class="seg" role="group"><button data-act="backupSave">Zapisz kopię</button><button data-act="backupLoad">Wczytaj kopię</button></div>
     <input type="file" id="backupFile" accept="application/json,.json" hidden>
   </section>`}
+  ${notifyOK()?`<section class="card" id="tgcard"><h3>Przypomnienie na Telegramie</h3>
+    <p class="small muted">Jeśli do 20:00 nie zaliczysz celu dziennego, bot wyśle Ci wiadomość. Aplikacja przekazuje mu tylko datę, długość serii i to, czy cel jest zaliczony.</p>
+    ${N().linked?`<p class="small"><b>Połączono z Telegramem.</b></p>`:`<a class="btn" id="tglink" href="https://t.me/${NOTIFY_BOT}?start=${notifyUid()}" target="_blank" rel="noopener">Połącz z Telegramem</a><span class="hint">Otworzy się Telegram. Naciśnij Start i wróć tutaj.</span>`}
+    <div class="set"><span class="lbl">Kiedy przypominać</span><div class="seg" role="group">${[["all","Zawsze"],["streak","Gdy seria zagrożona"],["off","Wyłączone"]].map(([v,l])=>`<button data-nmode="${v}" aria-pressed="${(N().mode||"all")===v}">${l}</button>`).join("")}</div><span class="hint">Zawsze: w każdy dzień bez zaliczonego celu. Gdy seria zagrożona: tylko wtedy, gdy masz serię do stracenia.</span></div>
+  </section>`:""}
   <section class="card"><h3>Skróty klawiszowe</h3><p class="small muted">1, 2, 3 albo A, B, C wybiera odpowiedź. Enter lub spacja: dalej / pokaż. Esc: menu.</p></section>
   <p class="sync" id="sync">${syncHTML()}</p>
   <button class="linkbtn" data-act="reset" style="align-self:center">Wyzeruj postęp</button>`;
   document.getElementById("examDate").addEventListener("change",e=>{setSetting("examDate",e.target.value)});
   document.getElementById("backupFile")?.addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)loadBackup(f);e.target.value=""});
+  document.getElementById("tglink")?.addEventListener("click",()=>{const n=N();n.asked=1;saveN(n)});
 }
+/* Telegram reminder (standalone build only). The app tells a small server when the daily goal is met;
+   a bot reminds at 20:00 if it was not. The bot's key lives on that server, never in this page. */
+const NKEY="patent-pzss-notify", NOTIFY_URL="https://patent-pzss-notify.vercel.app/api/ping", NOTIFY_BOT="patent_pzss_przypomnienia_bot";
+function notifyOK(){return !window.claude&&!!NOTIFY_URL}
+function N(){try{return JSON.parse(localStorage.getItem(NKEY)||"null")||{}}catch(e){return {}}}
+function saveN(n){try{localStorage.setItem(NKEY,JSON.stringify(n))}catch(e){}}
+function notifyUid(){const n=N();if(!n.uid){n.uid=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");saveN(n)}return n.uid}
+/* check=true also asks the server whether a phone that opened the bot link is linked by now */
+function notifySync(check){
+  const n=N();if(!notifyOK()||!n.uid||!(n.linked||(check&&n.asked)))return;
+  const body={uid:n.uid,date:dkey(),done:(P.daily[dkey()]||0)>=S().dailyGoal,streak:streak(),mode:n.mode||"all"};
+  const sig=[body.date,body.done,body.streak,body.mode].join("|");
+  if(n.linked&&n.sig===sig)return;
+  fetch(NOTIFY_URL,{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify(body)}).then(r=>r.json()).then(j=>{
+    const m=N(),was=!!m.linked;m.linked=!!j.linked;if(m.linked)m.sig=sig;else delete m.sig;saveN(m);
+    if(was!==m.linked){if(m.linked)toast(ICON.star,"Telegram połączony");if(view.name==="settings")renderSettings()}
+  }).catch(()=>{});
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)notifySync(true)});
 /* backup: progress as a JSON file (the only copy outside claude.ai lives in this browser) */
 const BKEY="patent-pzss-lastbackup";
 function lastBackupText(){const t=+(localStorage.getItem(BKEY)||0);if(!t)return "jeszcze nie było";const d=Math.floor((Date.now()-t)/DAY);return d===0?"dzisiaj":d===1?"wczoraj":d+" dni temu"}
@@ -969,6 +995,7 @@ app.addEventListener("click",e=>{
   if(b.dataset.jump!==undefined&&view.name==="exam"){view.i=+b.dataset.jump;view.confirm=false;render();window.scrollTo(0,0);return}
   if(b.dataset.set){const k=b.dataset.set;let v=b.dataset.val;if(typeof DEFAULTS[k]==="number")v=+v;setSetting(k,v);renderSettings();return}
   if(b.dataset.toggle){const k=b.dataset.toggle;setSetting(k,!S()[k]);renderSettings();return}
+  if(b.dataset.nmode){const n=N();n.mode=b.dataset.nmode;saveN(n);notifySync(true);renderSettings();return}
   const a=b.dataset.act;
   switch(a){
     case "home":clearTimeout(tickT);if(view.name==="learn"&&!view.done)saveSession();go({name:"home"});break;
@@ -1035,7 +1062,7 @@ fetch("questions.json").then(r=>r.json()).then(data=>{
   const cap=t=>{t=String(t).trim();return t.charAt(0).toUpperCase()+t.slice(1)};
   Q=data.filter(q=>q&&q.a&&Array.isArray(q.d)&&q.d.length>=2).map(q=>({...q,a:cap(q.a),d:q.d.map(cap)}));byId=Object.fromEntries(Q.map(q=>[q.id,q]));
   const ex=loadExam();if(ex){view={...ex,confirm:false,quitAsk:false};toast(ICON.clock,"Wracasz do egzaminu, czas leci dalej")}
-  render();connectCloud();
+  render();connectCloud();notifySync(true);
 }).catch(()=>{app.innerHTML=`<div class="card">Nie udało się wczytać bazy pytań. Sprawdź internet i odśwież stronę.</div>`});
 })();
 </script>
